@@ -128,6 +128,25 @@ record. **Delete question** removes only that source's occurrence. **Delete
 source** removes that source and all its questions. Both require confirmation;
 there is no undo. Reimporting the original file can restore deleted content.
 
+## OpenSpec
+
+Use [OpenSpec](https://openspec.dev/docs/quickstart) for changes that need a
+behavior spec. The first baseline covers
+[database readiness](openspec/specs/database-readiness/spec.md). The
+[database administration guide](docs/database-management.md) has the operating
+procedures.
+
+In Codex, use `$openspec-propose` with the behavior you want to change. Review
+the proposal and scenarios in `openspec/changes/` before applying the change.
+Archive completed changes to update the baseline in `openspec/specs/`.
+
+Validate from the repository root with the same CLI version used to initialize
+this project:
+
+```sh
+npx --yes --package=@fission-ai/openspec@2.4.2 -- openspec validate --all --strict
+```
+
 ## Checks
 
 ```sh

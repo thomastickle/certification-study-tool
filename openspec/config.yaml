@@ -1,0 +1,6 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Use synthetic question banks, accounts, and databases in examples and fixtures.
+  Keep private study material, local databases, and credentials out of OpenSpec artifacts.
