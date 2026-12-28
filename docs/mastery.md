@@ -90,9 +90,11 @@ conservatively before dated evidence. Unknown identities cannot be deduplicated 
 credited. The legacy streak table does not reconstruct confidence or recovery.
 
 Replay orders completed evidence by completion timestamp, then attempt ID for
-stable timestamp ties, and processes an identity at most once per attempt. No new
-schema or bank-data migration is needed. Replay is currently in-memory over local
-snapshots; larger libraries may need profiling and a materialized cache later.
+stable timestamp ties, and processes an identity at most once per attempt. Saved
+snapshots are authoritative. Normal reads use compact per-attempt rows in
+`quiz_evidence` and rebuild missing or invalid rows from their snapshots. The
+server recalculates mastery from that evidence on each read. The schema and its
+invalidation triggers are prepared [outside the server](database-management.md).
 
 ## Verification
 

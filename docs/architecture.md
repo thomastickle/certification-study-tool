@@ -18,16 +18,16 @@ The global runtime is registered once. Auth and health modules are composed by t
 application module; security keeps its existing global provider order. Domain
 repositories and services retain their existing directories and ownership.
 
-One NestJS HTTP application serves React and the API. The default deployment is local;
-remote origins require HTTPS. One SQLite database holds shared bank content; each
-user has a separate file for private banks and study records. Another database
-holds identities and hashed application sessions.
+One NestJS HTTP application serves React and the API. The default deployment is
+local, and remote origins require HTTPS. The central SQLite database holds shared
+bank content, deletion events, accounts, and hashed application sessions. Each
+provisioned account has its own SQLite file for private banks and study records.
 
 ```mermaid
 flowchart LR
   GUI[React GUI] --> Auth[Session and workspace checks]
   Auth <--> Provider[OIDC provider]
-  Auth --> Accounts[(Accounts and sessions)]
+  Auth --> DB[(Central SQLite)]
   Auth --> HTTP[Nest feature controllers]
   HTTP --> Admin[Admin role check]
   Admin --> Import[Import service]
@@ -37,7 +37,7 @@ flowchart LR
   Import --> Repo[SQLite repository]
   Library --> Repo
   Queries --> Repo
-  Repo --> DB[(Shared banks and deletion events)]
+  Repo --> DB
   Repo --> Private[(Owner's private banks and study history)]
   CLI[Future prompt-driven CLI] -.-> Import
   CLI -.-> Library
@@ -47,8 +47,9 @@ flowchart LR
 
 - `src/server/importer/` owns JSON validation, import previews, change review,
   and duplicate comparisons. The service receives parsed content, not paths.
-- `src/server/questions/` owns library queries, deletion, and persistence. SQL
-  and initial schema creation live in the repository; services own transactions.
+- `src/server/questions/` owns library queries, deletion, and persistence. The
+  repository owns SQL queries, and services own transactions. Operators prepare
+  the schemas with [external database administration](database-management.md).
 - `src/server/auth/` verifies OIDC identity and role claims, manages opaque
   sessions, and binds admitted requests to an application account.
 - `src/server/library-http/` and `src/server/study-http/` contain Nest controllers
@@ -79,12 +80,10 @@ search and pagination can follow if measured size or latency requires them.
 
 `src/server/quizzes/` owns domain mapping, weighted selection, timed quiz use
 cases, and quiz persistence. The combined study view reads both authorized
-libraries and exposes the owner's private quiz store; quiz writes use separate transactions
-without invalidating library import revisions. Schema version 2 adds quiz and
-mastery tables transactionally; version 3 adds explicit study ownership and version
-4 adds durable deletion events for the separate private files. Snapshots preserve completed results across
-source edits/deletions. React and HTTP use public DTOs without answer keys until
-completion. See [quiz rules](quizzes.md).
+libraries and exposes the owner's private quiz store. Quiz writes use separate
+transactions without invalidating library import revisions. Snapshots preserve
+completed results across source edits and deletions. React and HTTP use public
+DTOs without answer keys until completion. See [quiz rules](quizzes.md).
 
 ## Account and role boundaries
 
@@ -182,9 +181,8 @@ the legacy dispatchers and transport adapters are removed. The benchmark runs th
 actual authenticated Nest API modules with deterministic manual housekeeping.
 Its inert legacy fixture supports pinned pre-Nest comparisons only. See
 [assertion mappings](nest-http-test-migration.md) and
-[measurement boundaries](nest-benchmark-migration.md). Existing reports remain
-historical; the [pinned Nest comparison](nest-performance.md) records the new
-measurements. Final integrated review remains a separate gate. Issue #81 stays open.
+[measurement boundaries](nest-benchmark-migration.md). The
+[pinned Nest comparison](nest-performance.md) records the measurements.
 
 The [infrastructure review](nest-infrastructure-review.md) records standard-framework
 replacements, deleted transition code and the tested compatibility exceptions.

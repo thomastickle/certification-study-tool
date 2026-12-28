@@ -9,9 +9,8 @@ Legacy HTTP/transport tests now use real Nest or maintained pure helpers, and th
 obsolete transport/authentication and API/concept dispatchers are removed. See
 `nest-http-test-migration.md` for the assertion mapping. The foreground benchmark
 also uses authenticated Nest controllers; `nest-benchmark-migration.md` records
-its boundaries and pinned legacy adapter. Historical results remain historical.
-The [pinned comparison](nest-performance.md) records new measurements. Final
-integrated review remains; #81 stays open.
+its boundaries and pinned legacy adapter. The
+[pinned comparison](nest-performance.md) records the measurements. Issue #81 stays open.
 
 ## Composition and admission
 

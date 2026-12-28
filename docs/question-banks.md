@@ -1,8 +1,8 @@
 # Question-bank files
 
-This document describes local JSON data preparation. The application now supports
-importing these files, browsing SQLite contents, and deleting by source or
-question. Quizzes, exams, and reports remain deferred.
+This document records how the local version-2 JSON banks were prepared. For
+the current workflow, see [import and review](../README.md#import-and-review)
+and [quiz and exam flow](quizzes.md).
 
 ## Files and privacy
 

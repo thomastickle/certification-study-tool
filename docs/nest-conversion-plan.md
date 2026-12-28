@@ -1,5 +1,8 @@
 # Nest conversion plan
 
+This is the planning and review record for the Nest conversion merged in PR #85.
+See [application architecture](architecture.md) for the current runtime.
+
 ## Scope and ownership
 
 Start from `origin/master` at `fcf980bcc1f45e61a251cd3584fadb200e62a023`.

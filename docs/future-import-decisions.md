@@ -1,7 +1,8 @@
 # Agreed behavior for future implementation
 
-This records agreed requirements. Import, browsing, and deletion now exist;
-quiz, exam, and reporting behavior remains deferred.
+This is the original planning record, written before quizzes, exams and reports
+shipped. See the [current design baseline](../openspec/README.md) for implemented
+behavior.
 
 ## Importing
 
