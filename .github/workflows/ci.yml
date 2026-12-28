@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
           check-latest: true
@@ -30,6 +30,8 @@ jobs:
       - run: npm ci
       - name: Load pinned standalone Flyway for administration tests
         run: docker pull --platform linux/amd64 redgate/flyway@sha256:b45087cccd267d326c5fd776bc06e9690e83509ce8bbf47acd65f1aa4a4b8b86
+      - name: Load pinned HTTPS proxy for isolated network tests
+        run: docker pull caddy@sha256:36c24ad91a7ff7bc4c87fe22bfa8df3c4b18da0773d73fc12ee2c52b98c0bb7e
       - run: npm run check
 
   docker:
@@ -49,7 +51,7 @@ jobs:
           tags: study-tool:ci
           cache-from: type=gha,scope=study-tool
           cache-to: type=gha,mode=max,scope=study-tool
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: package.json
           check-latest: true
@@ -85,7 +87,7 @@ jobs:
         run: |
           docker rm --force study-tool || true
           docker volume rm study-ci-data || true
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
           check-latest: true
