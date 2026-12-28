@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type {
-  JsonObject,
   LibraryItemId,
   LibraryVisibility,
-  Preview,
   Question,
   QuestionPage,
   Source,
@@ -11,6 +9,8 @@ import type {
 } from '../../../shared/contracts.ts'
 import { useLibraryApi } from './use-library-api.ts'
 import { ConceptPanel } from './ConceptPanel.tsx'
+import { LibraryImportPanel } from './LibraryImportPanel.tsx'
+import { useLibraryImport } from './use-library-import.ts'
 
 type Removal = { kind: 'sources' | 'questions'; id: LibraryItemId; name: string; count?: number }
 
@@ -58,10 +58,6 @@ export function LibraryView({
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [importOpen, setImportOpen] = useState(false)
-  const [fileName, setFileName] = useState('')
-  const [bank, setBank] = useState<unknown>()
-  const [preview, setPreview] = useState<Preview>()
-  const [reviewed, setReviewed] = useState(false)
   const [removal, setRemoval] = useState<Removal>()
   const dialog = useRef<HTMLDialogElement>(null)
 
@@ -106,48 +102,14 @@ export function LibraryView({
     }
   }
 
-  async function chooseFile(file: File | undefined) {
-    if (!file) return
-    setFileName(file.name)
-    setBank(undefined)
-    setPreview(undefined)
-    setReviewed(false)
-    await run(async () => {
-      if (file.size > 10 * 1024 * 1024) throw new Error('Choose a JSON file smaller than 10 MB.')
-      let input: unknown
-      try {
-        input = JSON.parse(await file.text())
-      } catch {
-        throw new Error('This file is not valid JSON. Nothing was imported.')
-      }
-      setBank(input)
-      const next = await api<Preview>('/imports/preview', {
-        method: 'POST',
-        body: JSON.stringify({ bank: input }),
-      })
-      setPreview(next)
-    })
-  }
-
-  async function confirmImport() {
-    if (!preview) return
-    await run(async () => {
-      const result = await api<Preview>('/imports/confirm', {
-        method: 'POST',
-        body: JSON.stringify({ bank, token: preview.token, reviewed }),
-      })
-      setNotice(
-        `Imported ${result.added} new and updated ${result.changed.length} questions. Skipped ${result.unchanged} unchanged.`,
-      )
-      setPreview(undefined)
-      setBank(undefined)
-      setFileName('')
-      setReviewed(false)
-      setRefresh((n) => n + 1)
-      setPage(1)
-      await onLibraryChange?.()
-    })
-  }
+  const { discardPreview, ...importReview } = useLibraryImport(api, run, async (result) => {
+    setNotice(
+      `Imported ${result.added} new and updated ${result.changed.length} questions. Skipped ${result.unchanged} unchanged.`,
+    )
+    setRefresh((value) => value + 1)
+    setPage(1)
+    await onLibraryChange?.()
+  })
 
   async function confirmRemoval() {
     if (!removal) return
@@ -158,7 +120,7 @@ export function LibraryView({
         removal.kind === 'sources' ? 'Source and its questions deleted.' : 'Question deleted.',
       )
       setRemoval(undefined)
-      setPreview(undefined)
+      discardPreview()
       setRefresh((n) => n + 1)
       setPage(1)
       await onLibraryChange?.()
@@ -167,10 +129,6 @@ export function LibraryView({
 
   const selectedSource = sources.find((s) => s.id === sourceId)
   const total = sources.reduce((sum, source) => sum + source.questionCount, 0)
-  const needsReview = Boolean(preview?.changed.length || preview?.metadataChange)
-  const hasChanges = Boolean(
-    preview && (preview.added || preview.changed.length || preview.metadataChange),
-  )
   let emptyMessage = 'Try another search or choose a different source.'
   if (total === 0) {
     emptyMessage = canManage
@@ -221,143 +179,7 @@ export function LibraryView({
           </div>
         )}
         {canManage && importOpen && (
-          <section className="import-panel" aria-label="Import question bank">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">
-                  {privateLibrary ? 'ADD TO MY PRIVATE LIBRARY' : 'ADD TO THE SHARED LIBRARY'}
-                </p>
-                <h2>Import a question bank</h2>
-              </div>
-              <span className="step-label">Preview before saving</span>
-            </div>
-            <p>
-              Choose a version 2 JSON bank.{' '}
-              {privateLibrary
-                ? 'Imported questions stay in your private library.'
-                : 'Imported questions are shared with this application’s users.'}
-            </p>
-            <div className="file-row">
-              <label className={`file-button ${busy ? 'disabled' : ''}`}>
-                Choose JSON file
-                <input
-                  type="file"
-                  accept=".json,application/json"
-                  disabled={busy}
-                  onChange={(event) => {
-                    void chooseFile(event.target.files?.[0])
-                    event.target.value = ''
-                  }}
-                />
-              </label>
-              <span>{fileName || 'No file selected'}</span>
-              {busy && <span role="status">Working…</span>}
-            </div>
-            {preview && (
-              <div className="preview">
-                <h3>
-                  {preview.sourceName}{' '}
-                  <span className="tag">
-                    {preview.sourceKind === 'official' ? 'Official source' : 'Third-party source'}
-                  </span>
-                </h3>
-                <p className="muted">
-                  {preview.certification} · {preview.total} questions in this file
-                </p>
-                <div className="preview-counts">
-                  <div>
-                    <strong>{preview.added}</strong>
-                    <span>New</span>
-                  </div>
-                  <div>
-                    <strong>{preview.unchanged}</strong>
-                    <span>Unchanged · skipped</span>
-                  </div>
-                  <div>
-                    <strong>{preview.changed.length}</strong>
-                    <span>Changed · review needed</span>
-                  </div>
-                </div>
-                {preview.duplicateCount > 0 && (
-                  <p className="warning">
-                    {preview.duplicateCount} questions match another occurrence. Each source is kept
-                    separately.
-                  </p>
-                )}
-                {preview.unclassified.length > 0 && (
-                  <details>
-                    <summary>
-                      {preview.unclassified.length} questions need a study area/topic
-                    </summary>
-                    <p>{preview.unclassified.join(', ')}</p>
-                  </details>
-                )}
-                {preview.conflicts.length > 0 && (
-                  <p className="warning" role="alert">
-                    Conflicting answer keys for references {preview.conflicts.join(', ')}. Correct
-                    the file and preview it again before importing.
-                  </p>
-                )}
-                {preview.metadataChange && (
-                  <details>
-                    <summary>Review changed source metadata</summary>
-                    <Comparison
-                      before={preview.metadataChange.before}
-                      after={preview.metadataChange.after}
-                    />
-                  </details>
-                )}
-                {preview.changed.map((change) => (
-                  <details key={change.reference}>
-                    <summary>Review changed question {change.reference}</summary>
-                    <Comparison before={change.before} after={change.after} />
-                  </details>
-                ))}
-                {needsReview && (
-                  <label className="check-label">
-                    <input
-                      type="checkbox"
-                      checked={reviewed}
-                      onChange={(event) => setReviewed(event.target.checked)}
-                    />{' '}
-                    I reviewed and approve all changed questions and source metadata.
-                  </label>
-                )}
-                <div className="preview-actions">
-                  <button
-                    className="primary"
-                    disabled={
-                      busy ||
-                      !hasChanges ||
-                      (needsReview && !reviewed) ||
-                      preview.conflicts.length > 0
-                    }
-                    onClick={() => {
-                      void confirmImport()
-                    }}
-                  >
-                    {hasChanges ? 'Confirm import' : 'Nothing new to import'}
-                  </button>
-                  <button
-                    disabled={busy}
-                    onClick={() => {
-                      void run(async () => {
-                        setReviewed(false)
-                        setPreview(
-                          await api<Preview>('/imports/preview', {
-                            method: 'POST',
-                            body: JSON.stringify({ bank }),
-                          }),
-                        )
-                      })
-                    }}
-                  >
-                    Refresh preview
-                  </button>
-                </div>
-              </div>
-            )}
-          </section>
+          <LibraryImportPanel privateLibrary={privateLibrary} busy={busy} review={importReview} />
         )}
         <ConceptPanel refreshKey={refresh} canManage={canManage} visibility={visibility} />
         <div className="library-layout">
@@ -560,21 +382,6 @@ export function LibraryView({
         </dialog>
       )}
     </>
-  )
-}
-
-function Comparison({ before, after }: { before: JsonObject; after: JsonObject }) {
-  return (
-    <div className="comparison">
-      <div>
-        <h4>Stored version</h4>
-        <pre>{JSON.stringify(before, null, 2)}</pre>
-      </div>
-      <div>
-        <h4>Incoming version</h4>
-        <pre>{JSON.stringify(after, null, 2)}</pre>
-      </div>
-    </div>
   )
 }
 

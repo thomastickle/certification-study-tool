@@ -155,7 +155,7 @@ export async function conceptsBrowserTest(): Promise<string> {
   })
   assert(createdResponse.ok, 'Could not activate selection fixture')
   const created = await createdResponse.json()
-  button('Quiz').click()
+  button('Practice').click()
   await until(
     () =>
       [...document.querySelectorAll('button')].some(
