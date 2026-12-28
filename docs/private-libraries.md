@@ -98,8 +98,7 @@ returns 503 until the external job installs its personal file.
 
 The deployment root requires exact `READY` contents `1\n`. Any `RESTART_BLOCKED`
 path overrides readiness, including for custom personal directories. Operators must
-stop and drain application and CLI writers before administration. Existing user data
-conversion is deferred until the complete change merges into master.
+stop and drain application and CLI writers before administration.
 
 ## Settings boundaries
 

@@ -23,11 +23,8 @@ scenarios. The linked design notes, runbooks and tests provide supporting detail
 | [Local and home-network access](specs/network-access/spec.md)                           | [HTTPS setup and switching](../docs/network-access.md)                                                                                                                                          | [Listener profiles](../tests/network-profile.test.ts), [identity cutover](../tests/network-identity.test.ts), [proxy](../tests/network-proxy.test.ts)                                      |
 | [Development and delivery](specs/development-and-delivery/spec.md)                      | [Development process](../docs/development-process.md), [toolchain](../README.md#toolchain-upgrades), [CI workflow](../.github/workflows/ci.yml), [upkeep automation](../.github/dependabot.yml) | [Toolchain](../tests/toolchain.test.ts), [Vite process](../tests/compiled/development-process.spec.ts)                                                                                     |
 
-Use the current specs when reading older notes. In particular, the combined
-central database and external Flyway preparation supersede earlier storage
-descriptions, and curated import now requires a prepared destination even for
-dry runs. The [readability guide](../docs/code-style.md) retains the coding
-conventions. The [future import decisions](../docs/future-import-decisions.md),
+The [readability guide](../docs/code-style.md) records the coding conventions.
+The [future import decisions](../docs/future-import-decisions.md),
 [authentication roadmap](../docs/authentication-roadmap.md),
 [Nest conversion plan](../docs/nest-conversion-plan.md),
 [Flyway prototype](../docs/database-migrations.md) and

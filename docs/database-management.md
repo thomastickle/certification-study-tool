@@ -68,9 +68,8 @@ fixture for the empty-volume bootstrap.
 
 ## Conversion boundary
 
-**Do not convert the user's local installation before this work has merged into
-master and the user has explicitly authorized that conversion.** All development
-and validation uses synthetic fixtures.
+Use synthetic fixtures for development and validation. Obtain the operator's
+explicit authorization before converting an existing installation.
 
 First stop and drain every application, importer, administrative CLI and old server
 that could write any input. Prevent supervisors from restarting them. Old servers
@@ -129,10 +128,10 @@ are transferred with the retained attached-database transaction, DELETE journals
 secure deletion and subsequent VACUUM. Existing private histories conflict with
 incoming shared histories; they are never combined. Personal files are 0600.
 
-`READY` is written only after validation of the whole staged fleet; the restart
-gate is removed last. The server/deployment must require `READY` containing `1`
-and refuse `RESTART_BLOCKED` in the central file's parent directory. Runtime and
-supervisor integration of this contract is required before operator use.
+Conversion writes `READY` after validating the whole staged fleet and removes
+the restart gate last. The server checks the central file's parent directory
+for a regular, non-symlink `READY` file containing exactly `1` followed by a
+newline. Any `RESTART_BLOCKED` entry prevents startup.
 
 There is no global filesystem transaction or demonstrated power-loss guarantee.
 Per-file Flyway changes and attached study transfers have their SQLite transaction

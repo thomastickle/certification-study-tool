@@ -1,4 +1,4 @@
-# Staged Nest runtime boundary
+# Nest runtime boundary
 
 Nest transport layout follows feature ownership. Only `main.ts`, `application.ts`,
 `application.module.ts`, and `production-application.ts` remain at `src/server/`:
@@ -25,10 +25,10 @@ authentication dispatcher. The legacy transport/request-handler/authentication a
 API/concept dispatchers are removed. Tests and the foreground benchmark use Nest;
 see `nest-http-test-migration.md` and `nest-benchmark-migration.md`.
 
-`runtimeConfiguration(environment)` validates settings without I/O or ambient
-environment reads. Explicit shared paths derive adjacent accounts and users paths;
-compiled fixtures pass a disposable configuration to `createApplication(config)`.
-No default configuration is registered at import time.
+`runtimeConfiguration(environment)` validates the supplied settings without I/O.
+`STUDY_DB_PATH` selects the central database for both authentication and shared
+content. Personal databases default to `users` beside the central file. Compiled
+fixtures pass a disposable configuration to `createApplication(config)`.
 
 ## Provider interfaces for controller work
 
@@ -36,8 +36,8 @@ The configured `RuntimeModule` exports its providers globally through the applic
 do not register it independently in each feature module. It exports:
 
 - `RUNTIME_CONFIGURATION`: resolved `RuntimeConfiguration`, including origin,
-  listener, shared/private paths, authentication options, legacy subject, production
-  mode and static root.
+  listener, central and private paths, authentication options, production mode,
+  and static root.
 - `ApplicationAuthentication`: the singleton verified-session/OIDC/accounts owner.
   The Nest transport calls its admission/session/workflow methods directly.
   The obsolete `handle` dispatcher is removed.
@@ -59,10 +59,11 @@ do not register it independently in each feature module. It exports:
 
 ## Startup and shutdown
 
-The asynchronous runtime provider maps the explicit legacy subject, opens and
-secures the shared root, migrates private storage, and awaits the startup upkeep
-pass before it resolves. Failed acquisition unwinds successfully opened resources.
-Only after readiness does the unreferenced one-second upkeep interval run.
+The asynchronous runtime provider opens and validates the prepared central
+database, configures the personal store factory, and awaits the startup upkeep
+pass. Failed acquisition unwinds opened resources. The one-second upkeep interval
+starts after recovery. Operators prepare and convert storage separately through
+[database administration](database-management.md).
 
 `onModuleDestroy` cancels the timer and awaits `StudyHousekeeping.stop()`. It leaves
 roots open because Nest runs this phase before disposing its HTTP transport.

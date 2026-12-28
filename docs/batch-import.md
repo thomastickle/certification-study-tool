@@ -1,13 +1,15 @@
 # Curated CLF-C02 batch import
 
-Use Node 24.14+ in the 24.x line. Run these commands from the checkout containing
-this importer. Source and database arguments are explicit; relative paths are
-resolved from your current directory. The command does not use `STUDY_DB_PATH`.
+Use Node 24.14+ in the 24.x line. The command requires explicit bundle and prepared
+central database paths, resolved from the current directory. For an isolated
+preview, follow [fresh installation](database-management.md#fresh-installation)
+with `private/curated-preview` as the new destination. Supply the resulting
+`central.sqlite3` even for a dry run.
 
 ```sh
 npm run import:curated -- \
-  --source /home/ttickle/Projects/certification-study-tool/private/aws_clf_c02_AWS_STUDY_TS_IMPORT_BUNDLE \
-  --db /home/ttickle/Projects/certification-study-tool/private/app/curated-preview.sqlite3 \
+  --source private/path-to-curated-bundle \
+  --db private/curated-preview/central.sqlite3 \
   --dry-run
 ```
 
@@ -33,10 +35,10 @@ All supplied question content, source references, metadata, and verification
 claims are retained; validation does not elevate any verification status.
 Intentional curated rewrites remain intact. No input file is edited.
 
-All inputs are validated before opening the destination. Dry-run uses a private
-temporary SQLite snapshot (including committed WAL data if a database exists),
-simulates the sequential service confirmations there, and deletes the snapshot.
-It does not create a missing target database or change an existing target.
+All inputs are validated before opening the destination. Dry-run requires an
+existing prepared database. It simulates sequential confirmations on a private
+temporary SQLite snapshot, including committed WAL data, and deletes the snapshot
+without applying any bank changes to the destination.
 Apply first performs that same preflight, then revalidates/previews/confirms the
 banks against the destination in a single transaction. A conflict or unreviewed
 change rolls back the entire batch. No blanket change-review approval is given;
@@ -52,7 +54,7 @@ partial-source overlays. The GUI remains available for single-file imports.
 
 ## Existing libraries and reconciliation
 
-Keep the original `private/app/library.sqlite3` separate from the curated preview.
+Keep the existing installation separate from the curated preview.
 Importing screened sources alongside old raw sources can retain excluded material
 and introduce duplicates or conflicting answer keys. Run a dry-run against any
 candidate existing library before proposing a change. A failed batch exits
@@ -66,16 +68,15 @@ anything. The current importer is additive and the GUI's delete-source action
 is permanent; neither is a history-preserving migration. No deletion or
 replacement is authorized by this workflow.
 
-To browse the imported preview library:
+After applying the import, browse the preview library with:
 
 ```sh
-STUDY_DB_PATH=/home/ttickle/Projects/certification-study-tool/private/app/curated-preview.sqlite3 npm run dev
+STUDY_DB_PATH=private/curated-preview/central.sqlite3 npm run dev
 ```
 
-Open http://127.0.0.1:3000. This app currently imports, browses, and deletes;
-it does not yet provide quizzes. A separate first quiz slice could offer 10/20
-questions, official/screened/mixed sources, single/multi-select answers, scoring,
-and review. Keep it separate from bank integration.
+Open `http://127.0.0.1:3000` and sign in through the configured provider. To study
+the imported banks, follow the [provisioning runbook](database-management.md#provisioning-and-maintenance-integration)
+for that account and deployment, then select the banks in [Practice](quizzes.md).
 
 Banks, audits, databases, and execution logs stay local under ignored `private/`.
 Tests use synthetic fixtures and temporary databases only.

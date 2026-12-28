@@ -14,6 +14,11 @@ for the pre-correction head; see the correction below. The issue stays open.
 
 ## Design and tradeoffs
 
+This section describes the implementation measured in the original benchmark.
+The current server uses [externally prepared schemas](database-management.md)
+with the same per-attempt cache and invalidation approach. See [study evidence
+and replay](mastery.md#replay-and-legacy-data) for current behavior.
+
 The pre-edit design is retained in private evidence. Choose compact validated
 per-attempt events before aggregate mastery. They remove repeated full-snapshot
 JSON decoding, content normalization and identity hashing while preserving ordered

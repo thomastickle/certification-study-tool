@@ -80,16 +80,14 @@ application role claim grant student access.
 | `STUDY_DB_PATH`               | `private/app/central.sqlite3`; `/data/central.sqlite3` in Docker | Central accounts, sessions and shared content.                  |
 | `STUDY_PRIVATE_LIBRARIES_DIR` | `users` beside the shared database                               | One private library and study database per internal account ID. |
 | `STUDY_ACCOUNTS_PATH`         | Retired; setting this causes a configuration error               | Convert externally and select STUDY_DB_PATH.                    |
-| `STUDY_LEGACY_OWNER_SUBJECT`  | Unset                                                            | Retired runtime setting; external conversion owns mapping.      |
 | `STUDY_OIDC_ISSUER`           | `http://127.0.0.1:8080/realms/study`                             | Trusted issuer identifier, retained exactly.                    |
 | `STUDY_OIDC_CLIENT_ID`        | `study-tool`                                                     | Registered client.                                              |
 | `STUDY_OIDC_CLIENT_SECRET`    | Unset                                                            | Optional private server-side client secret.                     |
 | `STUDY_ORIGIN`                | `http://127.0.0.1:<STUDY_PORT>`                                  | Exact browser origin and Host allowlist.                        |
 
-`STUDY_OWNER_SUBJECT` no longer controls admission. The legacy-owner setting is
-for data attribution and never grants admin rights. Its value must be the previous
-owner's verified `sub` from the same issuer, not a username, email, or display
-name. There is no automatic first-login claim.
+The external conversion configuration uses `legacyOwner` to attribute occupied
+preownership study records to the prior owner's internal account UUID. The runtime
+derives admission and roles from the verified provider identity.
 
 Register `<STUDY_ORIGIN>/auth/callback` and `<STUDY_ORIGIN>/` as exact callback and
 logout destinations. Keep the issuer exactly as published, including whether it
@@ -130,8 +128,6 @@ cookies. Keycloak `start-dev` and the loopback Compose setup are for development
 ## Upgrade from the owner-only release
 
 Use the external [database administration workflow](database-management.md) with
-all writers stopped and drained. The runtime does not identify a legacy owner or
-upgrade accounts and study schemas. Existing local user data conversion is deferred
-until the complete change merges into master. Preserve the configured issuer and
-verified account mappings through conversion; normal login continues to issue
-sessions in the prepared central file, without provisioning personal workspaces.
+all writers stopped and drained. Preserve the configured issuer and verified
+account mappings through conversion. Normal login issues sessions in the prepared
+central file. The external provisioning command installs personal workspaces.

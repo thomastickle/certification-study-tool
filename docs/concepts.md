@@ -62,12 +62,10 @@ inherit an old mapping. Classification-only edits preserve it. A newly imported
 exact occurrence can share the reviewed identity. Review tokens reject stale or
 cross-certification member submissions before an atomic write.
 
-The additive concept migration runs transactionally and has its own
-`concept_schema` version 1 marker. It adds `reviewed_concepts` and
-`dismissed_concept_suggestions` without changing the existing library/quiz schema
-version or rewriting source/question/session rows. Identities have no cascading
-source foreign keys: source deletion leaves reviewed identities unavailable
-rather than mapping them onto replacement content.
+The externally prepared schemas include the `concept_schema` version 1 marker,
+`reviewed_concepts` and `dismissed_concept_suggestions`. Concept identities have
+no cascading source foreign keys. Deleting a source can leave reviewed identities
+unavailable, and their mappings stay bound to the original identities.
 
 New attempt snapshots save concept IDs/names and any no-alternate explanation.
 Quiz results, Reports answer review and Markdown exports use those saved labels;

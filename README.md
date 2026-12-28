@@ -48,9 +48,9 @@ The prepared central database defaults to `private/app/central.sqlite3`.
 remain separate under `private/app/users/<internal-ID>.sqlite3` unless configured otherwise.
 Prepare or convert databases externally before starting the server. The deployment root
 must contain exact `READY` contents `1\n` and no `RESTART_BLOCKED` marker.
-Login never creates personal files: study requests return 503 until external provisioning
-completes. See [database administration](docs/database-management.md). Actual local data
-conversion is deferred until the complete change has merged into master.
+Login creates the account and session as needed. Study requests return 503 until
+[external provisioning](docs/database-management.md#provisioning-and-maintenance-integration)
+installs the personal file.
 
 ## Run with Docker
 
@@ -220,9 +220,8 @@ pure helpers; the obsolete dispatchers are removed. See the
 [assertion mapping](docs/nest-http-test-migration.md). The foreground benchmark
 also uses authenticated Nest controllers and actual request-owned storage; its
 [methodology](docs/nest-benchmark-migration.md) distinguishes the historical
-dispatcher baseline. The [pinned comparison](docs/nest-performance.md) records all
-normal and slow paths; final integrated review remains under the
-[conversion plan](docs/nest-conversion-plan.md). Issue #81 stays open.
+dispatcher baseline. The [pinned comparison](docs/nest-performance.md) records
+the measured normal and slow paths.
 
 ## Curated CLF-C02 batch import
 
