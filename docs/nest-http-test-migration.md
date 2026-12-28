@@ -1,9 +1,8 @@
 # HTTP test migration
 
-Production routing remains unchanged. The legacy HTTP test migration is implemented;
-final verification and parent review remain separate gates. These migrations
-replace fixed-actor dispatcher fixtures with compiled Nest controllers and actual
-synthetic OIDC sessions. The compatibility fixture seeds shared content through
+This record covers the test migration shipped with PR #85. The migrated tests
+use compiled Nest controllers and synthetic OIDC sessions. The compatibility
+fixture seeds shared content through
 the runtime shared repository and study evidence through the real account's
 personal storage. It does not install bypass guards or a dispatcher.
 

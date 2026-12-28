@@ -1,9 +1,8 @@
 # Managed database implementation
 
-The user has selected standalone Flyway, one combined central SQLite database, and
-external provisioning of personal databases. This extends the reviewed prototype;
-it is not permission to run a conversion on existing local data. The local
-conversion must wait until the complete work is merged into master.
+This is the design and rollout record for the standalone Flyway, combined central
+database, and external provisioning work merged in PR #100. For current operator
+procedures, see [database administration](database-management.md).
 
 ## Ownership and format contract
 

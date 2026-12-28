@@ -50,9 +50,10 @@ volume and a Keycloak-backed smoke check.
 
 ### Requirement: Keep CI dependency updates reviewable
 
-CI SHALL use pinned action revisions and select Node from the package's engine
-range. Dependabot SHALL group GitHub Actions updates on its weekly schedule.
-The same build and smoke workflow SHALL run on proposed changes.
+CI SHALL use pinned action revisions and the exact Node version in `.nvmrc`.
+The Docker base image SHALL match that version, within the engine range in
+`package.json`. Dependabot SHALL group GitHub Actions updates on its weekly
+schedule. The same build and smoke workflow SHALL run on proposed changes.
 
 #### Scenario: A grouped GitHub Actions update opens a pull request
 

@@ -1,8 +1,8 @@
 # Current design baseline
 
-These specs describe the behavior shipped through `7e6e769` on `origin/master`,
+These specs describe the behavior shipped through `6c30700` on `origin/master`,
 including the legacy database compatibility, home-network HTTPS and CI updates
-from PRs #101–#103. Each capability captures requirements and representative
+from PRs #101–#104. Each capability captures requirements and representative
 scenarios. The linked design notes, runbooks and tests provide supporting detail.
 
 | Capability                                                                              | Design and operations                                                                                                                                                                           | Regression evidence                                                                                                                                                                        |

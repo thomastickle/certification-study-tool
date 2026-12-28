@@ -163,14 +163,12 @@ Reference checked 2026-10-18: [official CLF-C02 exam guide](https://docs.aws.ama
 
 ## Local persistence and abandonment
 
-Schema version 2 adds quiz snapshots and fingerprint mastery alongside the
-existing library. The version-1 upgrade is additive and transactional; it does
-not delete or replace library rows. Quiz snapshots have no cascading foreign
-keys to sources, so later deletion/import changes cannot rewrite past results.
-Schema version 3 assigns study records to an explicitly selected legacy owner
-during upgrade. New attempts, history, and mastery are scoped to the signed-in
-account; shared banks do not share study evidence. Only completed attempts update
-that account's mastery across quizzes and exams. Repeated submission is idempotent.
+Quiz snapshots preserve past results when a source changes or is deleted.
+Attempts, history, and mastery belong to the signed-in account, including when
+it studies from shared banks. Only completed attempts update that account's
+mastery across quizzes and exams. Repeated submission is idempotent. Operators
+prepare databases and attribute legacy study records through
+[external database administration](database-management.md#conversion-boundary).
 
 **Pause** saves current answers first, then freezes the server-owned remaining
 time. A failed save or pause shows an error and leaves the attempt running. A
