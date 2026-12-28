@@ -142,9 +142,18 @@ Use [OpenSpec](https://openspec.dev/docs/quickstart) for changes that need a
 behavior spec. The [current design baseline](openspec/README.md) links each
 capability spec to the relevant design notes, runbooks and regression tests.
 
-In Codex, use `$openspec-propose` with the behavior you want to change. Review
-the proposal and scenarios in `openspec/changes/` before applying the change.
-Archive completed changes to update the baseline in `openspec/specs/`.
+Install the workflows once per workstation from the repository root with the
+[OpenSpec CLI](https://openspec.dev/docs/setup#install-the-skills-once-for-every-project):
+
+```sh
+openspec init --scope global --tools codex,claude
+```
+
+Codex and Claude Code share the machine's installed workflows. After upgrading
+the CLI, run `openspec update` to refresh both. Use `$openspec-propose` in Codex
+or `/openspec-propose` in Claude Code, then review the proposal and scenarios in
+`openspec/changes/` before applying the change. Archive completed changes to
+update the baseline in `openspec/specs/`.
 
 Validate from the repository root with the same CLI version used to initialize
 this project:

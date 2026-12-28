@@ -1,5 +1,4 @@
 schema: spec-driven
-skillsScope: project
 
 context: |
   Use synthetic question banks, accounts, and databases in examples and fixtures.

@@ -15,7 +15,3 @@ dist/
 build/
 coverage/
 package-lock.json
-
-# OpenSpec regenerates these Codex skills.
-/.agents/skills/openspec/
-/.agents/skills/openspec-*/
