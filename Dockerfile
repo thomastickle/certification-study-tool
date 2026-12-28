@@ -1,4 +1,6 @@
-FROM node:24.17.0-bookworm-slim AS build
+FROM node:24.24.0-bookworm-slim AS base
+
+FROM base AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -9,7 +11,7 @@ COPY docs ./docs
 COPY database/migrations ./database/migrations
 RUN npm run build && npm prune --omit=dev
 
-FROM node:24.17.0-bookworm-slim AS runtime
+FROM base AS runtime
 ENV NODE_ENV=production \
     STUDY_HOST=0.0.0.0 \
     STUDY_PORT=3000 \
