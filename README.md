@@ -139,10 +139,8 @@ there is no undo. Reimporting the original file can restore deleted content.
 ## OpenSpec
 
 Use [OpenSpec](https://openspec.dev/docs/quickstart) for changes that need a
-behavior spec. The first baseline covers
-[database readiness](openspec/specs/database-readiness/spec.md). The
-[database administration guide](docs/database-management.md) has the operating
-procedures.
+behavior spec. The [current design baseline](openspec/README.md) links each
+capability spec to the relevant design notes, runbooks and regression tests.
 
 In Codex, use `$openspec-propose` with the behavior you want to change. Review
 the proposal and scenarios in `openspec/changes/` before applying the change.
